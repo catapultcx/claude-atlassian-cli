@@ -65,12 +65,6 @@ class TestFetchList:
         mocked_responses.get("https://n.example/p2", json={"data": [{"account_id": "b"}], "links": {}})
         assert [u["account_id"] for u in org.fetch_list(mock_session, f"{ORG_BASE}/users")] == ["a", "b"]
 
-    def test_follows_cursor_next_links(self, mock_session, mocked_responses):
-        mocked_responses.get(f"{ORG_BASE}/event-actions", json={"data": [{"id": "x"}], "links": {"next": "abc"}})
-        mocked_responses.get(f"{ORG_BASE}/event-actions", json={"data": [{"id": "y"}], "links": {}})
-        assert [a["id"] for a in org.fetch_list(mock_session, f"{ORG_BASE}/event-actions")] == ["x", "y"]
-        assert _params(mocked_responses.calls[1]) == {"cursor": "abc"}
-
 
 class TestCommands:
     def test_events_writes_the_dump(self, mocked_responses, tmp_path):

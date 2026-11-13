@@ -14,7 +14,7 @@ ruff check src/ tests/              # lint (line-length=120, target py310)
 
 ## Commands
 
-Two entry points: `confluence` and `jira`. All commands accept `--json` for machine-readable output.
+Three entry points: `confluence`, `jira` and `atlassian-org`. All commands accept `--json` for machine-readable output.
 
 ### Confluence
 
@@ -64,6 +64,14 @@ jira assets update <id> key=val ...          # update object
 jira assets delete <id>                      # delete object
 jira assets type-create <schema_id> <name>   # create object type
 jira assets attr-create <type_id> <name> [--type text] # create attribute
+```
+
+### Organisation admin
+
+```bash
+atlassian-org events --from <epoch ms> --to <epoch ms> [--org-id ID] [--dump FILE]  # org audit log events
+atlassian-org users [--org-id ID] [--dump FILE]          # managed accounts with last_active
+atlassian-org event-actions [--org-id ID] [--dump FILE]  # every audit event action type
 ```
 
 ## Editing Confluence Pages
@@ -191,6 +199,7 @@ src/atlassian_cli/
   jira.py         Jira CLI entry point — nested subparsers routing to:
   jira_issues.py  Issue CRUD — API v3, ADF for descriptions/comments
   jira_assets.py  Assets CRUD — Assets API v1, auto-discovers workspaceId
+  org.py          Org admin CLI — events-stream with cursor paging, users, event-actions
 ```
 
 ### CLI wiring pattern
@@ -208,6 +217,7 @@ Runtime: `requests` (HTTP), `atlas-doc-parser` (ADF-to-markdown). Dev: `pytest`,
 | Confluence | v2 | `/wiki/api/v2/` |
 | Jira | v3 | `/rest/api/3/` |
 | Jira Assets | v1 | `api.atlassian.com/jsm/assets/workspace/{id}/v1` |
+| Org admin | v1 | `api.atlassian.com/admin/v1/orgs/{orgId}` |
 
 ## Testing
 
@@ -228,6 +238,12 @@ ATLASSIAN_EMAIL=you@example.com
 ATLASSIAN_TOKEN=your-api-token
 ```
 Falls back to `CONFLUENCE_*` prefix for backward compat.
+
+Organisation admin commands (`atlassian-org`) use a separate org API key, read from the same config file or env:
+```
+ATLASSIAN_ORG_API_KEY=ATCTT...   # admin.atlassian.com > org > Settings > API keys (personal ATATT tokens get 401)
+ATLASSIAN_ORG_ID=your-org-id     # or pass --org-id
+```
 
 ## Releasing
 

@@ -37,17 +37,12 @@ def fetch_events(session, base, start_ms, end_ms):
 
 
 def fetch_list(session, url):
-    items, params = [], None
-    while True:
-        data = _get(session, url, params)
+    items = []
+    while url:
+        data = _get(session, url)
         items.extend(data.get('data') or [])
-        nxt = (data.get('links') or {}).get('next')
-        if not nxt:
-            return items
-        if nxt.startswith('http'):
-            url, params = nxt, None
-        else:
-            params = {'cursor': nxt}
+        url = (data.get('links') or {}).get('next')
+    return items
 
 
 def _finish(args, key, items, line):
