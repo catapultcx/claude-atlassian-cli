@@ -54,7 +54,7 @@ Get your API token at https://id.atlassian.com/manage-profile/security/api-token
 
 > Legacy `CONFLUENCE_URL` / `CONFLUENCE_EMAIL` / `CONFLUENCE_TOKEN` are also supported.
 
-Organisation admin commands (`atlassian-org`) use a separate org API key, read from the same config file or env:
+Organisation admin commands (`org`) use a separate org API key, read from the same config file or env:
 ```
 ATLASSIAN_ORG_API_KEY=ATCTT...   # admin.atlassian.com > org > Settings > API keys (personal ATATT tokens get 401)
 ATLASSIAN_ORG_ID=your-org-id     # or pass --org-id
@@ -241,9 +241,9 @@ jira assets type-create 1 "Network Device" --description "Switches and routers"
 Read-only access to the org admin API: audit log, managed users, audit action types.
 
 ```bash
-atlassian-org events --from <epoch ms> --to <epoch ms> [--org-id ID] [--dump FILE]  # org audit log events
-atlassian-org users [--org-id ID] [--dump FILE]          # managed accounts with last_active
-atlassian-org event-actions [--org-id ID] [--dump FILE]  # every audit event action type
+org events --from <epoch ms> --to <epoch ms> [--org-id ID] [--dump FILE]  # org audit log events
+org users [--org-id ID] [--dump FILE]          # managed accounts with last_active
+org event-actions [--org-id ID] [--dump FILE]  # every audit event action type
 ```
 
 `--dump` writes `{"total": N, "<key>": [...]}`. Audit retention is about 180 days.

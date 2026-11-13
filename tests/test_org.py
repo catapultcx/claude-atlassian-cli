@@ -89,7 +89,7 @@ class TestCommands:
         seen = []
         monkeypatch.setattr("atlassian_cli.update_check.check_for_update", lambda: None)
         monkeypatch.setattr("atlassian_cli.org.cmd_events", seen.append)
-        monkeypatch.setattr("sys.argv", ["atlassian-org", "events", "--from", "1", "--to", "2",
+        monkeypatch.setattr("sys.argv", ["org", "events", "--from", "1", "--to", "2",
                                          "--org-id", "org-9", "--dump", "f.json", "--json"])
         org.main()
         assert (seen[0].start_ms, seen[0].end_ms, seen[0].org_id, seen[0].dump) == (1, 2, "org-9", "f.json")

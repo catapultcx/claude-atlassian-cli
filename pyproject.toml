@@ -45,7 +45,7 @@ Issues = "https://github.com/catapultcx/atlassian-cli/issues"
 [project.scripts]
 confluence = "atlassian_cli.confluence:main"
 jira = "atlassian_cli.jira:main"
-atlassian-org = "atlassian_cli.org:main"
+org = "atlassian_cli.org:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

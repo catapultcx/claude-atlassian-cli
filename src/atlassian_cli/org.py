@@ -88,7 +88,7 @@ def main():
     common.add_argument('--org-id', help='Organisation id (default: ATLASSIAN_ORG_ID from config)')
     common.add_argument('--dump', metavar='FILE', help='Save the full data to a JSON file')
 
-    parser = argparse.ArgumentParser(prog='atlassian-org',
+    parser = argparse.ArgumentParser(prog='org',
                                      description='Atlassian organisation admin: audit events, users, event actions')
     sub = parser.add_subparsers(dest='command', required=True)
 
