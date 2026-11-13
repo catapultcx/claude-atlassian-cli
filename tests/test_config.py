@@ -2,7 +2,7 @@
 
 import pytest
 
-from atlassian_cli.config import get_config, get_session, load_env, setup
+from atlassian_cli.config import get_config, get_org_config, get_session, load_env, org_setup, setup
 
 
 class TestLoadEnv:
@@ -130,3 +130,45 @@ class TestSetup:
         session, base = setup()
         assert base == "https://test.atlassian.net"
         assert session.auth is not None
+
+
+class TestGetOrgConfig:
+    @pytest.fixture(autouse=True)
+    def _isolate(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setenv("HOME", str(tmp_path))
+        monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+        monkeypatch.delenv("ATLASSIAN_CLI_CONFIG", raising=False)
+        monkeypatch.delenv("ATLASSIAN_ORG_API_KEY", raising=False)
+        monkeypatch.delenv("ATLASSIAN_ORG_ID", raising=False)
+
+    def test_reads_key_and_org_id_from_config(self, tmp_path):
+        (tmp_path / ".env").write_text("ATLASSIAN_ORG_API_KEY=ATCTT-k\nATLASSIAN_ORG_ID=org-1\n")
+        assert get_org_config() == ("ATCTT-k", "org-1")
+
+    def test_explicit_org_id_wins(self, tmp_path):
+        (tmp_path / ".env").write_text("ATLASSIAN_ORG_API_KEY=ATCTT-k\nATLASSIAN_ORG_ID=org-1\n")
+        assert get_org_config("org-2") == ("ATCTT-k", "org-2")
+
+    def test_env_var_fallback(self, monkeypatch):
+        monkeypatch.setenv("ATLASSIAN_ORG_API_KEY", "ATCTT-e")
+        monkeypatch.setenv("ATLASSIAN_ORG_ID", "org-e")
+        assert get_org_config() == ("ATCTT-e", "org-e")
+
+    def test_missing_key_exits_naming_it(self, capsys):
+        with pytest.raises(SystemExit):
+            get_org_config("org-1")
+        assert "ATLASSIAN_ORG_API_KEY" in capsys.readouterr().err
+
+    def test_missing_org_id_exits_naming_it(self, tmp_path, capsys):
+        (tmp_path / ".env").write_text("ATLASSIAN_ORG_API_KEY=ATCTT-k\n")
+        with pytest.raises(SystemExit):
+            get_org_config()
+        assert "ATLASSIAN_ORG_ID" in capsys.readouterr().err
+
+    def test_org_setup_uses_bearer_auth(self, tmp_path):
+        (tmp_path / ".env").write_text("ATLASSIAN_ORG_API_KEY=ATCTT-k\n")
+        session, base = org_setup("org-1")
+        assert session.headers["Authorization"] == "Bearer ATCTT-k"
+        assert session.auth is None
+        assert base == "https://api.atlassian.com/admin/v1/orgs/org-1"

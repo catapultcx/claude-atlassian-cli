@@ -77,3 +77,27 @@ def setup():
     url, email, token = get_config()
     session = get_session(email, token)
     return session, url
+
+
+ORG_API = 'https://api.atlassian.com/admin/v1/orgs'
+
+
+def get_org_config(org_id=None):
+    env = load_env()
+    api_key = env.get('ATLASSIAN_ORG_API_KEY', os.environ.get('ATLASSIAN_ORG_API_KEY'))
+    org_id = org_id or env.get('ATLASSIAN_ORG_ID', os.environ.get('ATLASSIAN_ORG_ID'))
+    if not api_key:
+        sys.stderr.write('ERR Missing ATLASSIAN_ORG_API_KEY (organisation admin API key)\n'
+                         'Set it in .env or as an environment variable.\n')
+        sys.exit(1)
+    if not org_id:
+        sys.stderr.write('ERR Missing ATLASSIAN_ORG_ID: set it in .env or pass --org-id.\n')
+        sys.exit(1)
+    return api_key.strip(), org_id.strip()
+
+
+def org_setup(org_id=None):
+    api_key, org_id = get_org_config(org_id)
+    session = requests.Session()
+    session.headers.update({'Authorization': f'Bearer {api_key}', 'Accept': 'application/json'})
+    return session, f'{ORG_API}/{org_id}'
